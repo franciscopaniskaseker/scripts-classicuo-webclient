@@ -19,7 +19,7 @@ while (true) {
       const noto = client.mobileGetNotoriety(serial);
       if (noto === 3 && !client.isInIgnoreList(serial)) {
         const dist = client.entityGetDistanceFromPlayer(serial);
-        if (dist < nearestDist) {
+        if (dist <= 5 && dist < nearestDist) {
           nearestDist = dist;
           nearest = serial;
         }
@@ -44,6 +44,17 @@ while (true) {
   let tameResult = "timeout";
   for (let i = 0; i < 60; i++) {
     sleep(500);
+
+    // Guard me if health drops below 100
+    try {
+      const hp = client.entityGetHits(client.playerGetSerial());
+      if (hp < 100) {
+        player.say("all guard me");
+        log("Health low (" + hp + "), called guards!");
+        sleep(1000);
+      }
+    } catch (e) {}
+
     if (
       journal.containsText("accept you as master") ||
       journal.containsText("It seems to accept you") ||
