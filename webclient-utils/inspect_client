@@ -1,0 +1,87 @@
+// Deep inspect client
+try {
+  const proto = Object.getPrototypeOf(client);
+  log("CLIENT proto: " + Object.getOwnPropertyNames(proto).join(", "));
+} catch(e) { log("CLIENT error: " + e); }
+
+// Deep inspect player
+try {
+  const proto = Object.getPrototypeOf(player);
+  log("PLAYER proto: " + Object.getOwnPropertyNames(proto).join(", "));
+} catch(e) { log("PLAYER error: " + e); }
+
+// Deep inspect target
+try {
+  const proto = Object.getPrototypeOf(target);
+  log("TARGET proto: " + Object.getOwnPropertyNames(proto).join(", "));
+} catch(e) { log("TARGET error: " + e); }
+
+// Deep inspect popupMenu
+try {
+  const proto = Object.getPrototypeOf(popupMenu);
+  log("POPUP proto: " + Object.getOwnPropertyNames(proto).join(", "));
+} catch(e) { log("POPUP error: " + e); }
+
+// Deep inspect journal
+try {
+  const proto = Object.getPrototypeOf(journal);
+  log("JOURNAL proto: " + Object.getOwnPropertyNames(proto).join(", "));
+} catch(e) { log("JOURNAL error: " + e); }
+
+// Deep inspect ignoreList
+try {
+  const proto = Object.getPrototypeOf(ignoreList);
+  log("IGNORELIST proto: " + Object.getOwnPropertyNames(proto).join(", "));
+} catch(e) { log("IGNORELIST error: " + e); }
+
+// Check if Gump is a global
+try {
+  log("GUMP type: " + typeof Gump);
+  if (typeof Gump !== 'undefined') {
+    log("GUMP keys: " + Object.getOwnPropertyNames(Gump).join(", "));
+  }
+} catch(e) { log("GUMP error: " + e); }
+
+// Client instance properties (not prototype)
+try {
+  log("CLIENT own: " + Object.getOwnPropertyNames(client).join(", "));
+} catch(e) { log("CLIENT own error: " + e); }
+
+// Check Mobile global
+try {
+  log("Mobile type: " + typeof Mobile);
+  if (typeof Mobile !== 'undefined') {
+    log("Mobile keys: " + Object.getOwnPropertyNames(Mobile).join(", "));
+    const mp = Object.getOwnPropertyNames(Mobile.prototype);
+    log("Mobile proto: " + mp.join(", "));
+  }
+} catch(e) { log("Mobile error: " + e); }
+
+// Check Entity global
+try {
+  log("Entity type: " + typeof Entity);
+  if (typeof Entity !== 'undefined') {
+    log("Entity keys: " + Object.getOwnPropertyNames(Entity).join(", "));
+  }
+} catch(e) { log("Entity error: " + e); }
+
+// Check GameObject global
+try {
+  log("GameObject type: " + typeof GameObject);
+  if (typeof GameObject !== 'undefined') {
+    log("GameObject keys: " + Object.getOwnPropertyNames(GameObject).join(", "));
+  }
+} catch(e) { log("GameObject error: " + e); }
+
+// Check Item global
+try {
+  log("Item type: " + typeof Item);
+  if (typeof Item !== 'undefined') {
+    log("Item keys: " + Object.getOwnPropertyNames(Item).join(", "));
+  }
+} catch(e) { log("Item error: " + e); }
+
+// Check Gump prototype too
+try {
+  log("Gump proto: " + Object.getOwnPropertyNames(Gump.prototype).join(", "));
+} catch(e) { log("Gump proto error: " + e); }

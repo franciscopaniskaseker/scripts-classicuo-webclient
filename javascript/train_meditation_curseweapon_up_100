@@ -1,0 +1,39 @@
+// ================================================
+//  Curse Weapon — Necromancy Skill Trainer
+//  Mana Cost : 7  |  Trains: Necromancy + Spirit Speak
+// ================================================
+
+// --- Configuration ---
+const SPELL_NAME     = "CurseWeapon";
+const MANA_THRESHOLD = 12;    // mana cost (7) + small buffer
+const CAST_TIME      = 1800;  // ms — cast animation duration
+                               //   1 FC → 1500 | 2 FC → 1200 | 4 FC → 600
+const RECOVERY_TIME  = 1000;  // ms — post-cast recovery cooldown (tune this up/down)
+const MANA_POLL      = 400;   // ms between mana checks while regenerating
+
+// ================================================
+//  Main Loop
+// ================================================
+log(`[CurseWeapon] Trainer started. Using spell: "${SPELL_NAME}"`);
+
+while (true) {
+
+  // 1. Wait until we have enough mana
+  if (player.mana < MANA_THRESHOLD) {
+    log(`[CurseWeapon] Waiting for mana... (${player.mana}/${player.maxMana})`);
+    while (player.mana < MANA_THRESHOLD) {
+      sleep(MANA_POLL);
+    }
+    log(`[CurseWeapon] Mana restored (${player.mana}/${player.maxMana})`);
+  }
+
+  // 2. Cast Curse Weapon
+  log(`[CurseWeapon] Casting — Mana: ${player.mana}/${player.maxMana}`);
+  player.cast(SPELL_NAME);
+
+  // 3. Wait for cast animation to fully resolve
+  sleep(CAST_TIME);
+
+  // 4. Wait for spell recovery cooldown before casting again
+  sleep(RECOVERY_TIME);
+}

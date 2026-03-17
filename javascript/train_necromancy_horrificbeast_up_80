@@ -1,0 +1,43 @@
+// ================================================
+//  Horrific Beast — Necromancy Skill Trainer
+//  Mana Cost : 11  |  Trains: Necromancy + Spirit Speak
+//  Transforms caster — no target required
+// ================================================
+
+// --- Configuration ---
+const SPELL_NAME     = "HorrificBeast";
+
+// Mana settings
+const MANA_THRESHOLD = 16;    // mana cost (11) + buffer
+
+// Timing
+const CAST_TIME      = 3000;  // ms — cast animation duration
+const RECOVERY_TIME  = 2000;  // ms — post-cast recovery cooldown
+const POLL_INTERVAL  = 400;   // ms — interval while waiting for mana regen
+
+// ================================================
+//  Main Loop
+// ================================================
+log(`[HorrificBeast] Trainer started.`);
+
+while (true) {
+
+  // 1. MANA GATE
+  if (player.mana < MANA_THRESHOLD) {
+    log(`[HorrificBeast] Low mana (${player.mana}/${player.maxMana}) — waiting for regen...`);
+    while (player.mana < MANA_THRESHOLD) {
+      sleep(POLL_INTERVAL);
+    }
+    log(`[HorrificBeast] Mana ready (${player.mana}/${player.maxMana}) — resuming.`);
+  }
+
+  // 2. Cast Horrific Beast
+  log(`[HorrificBeast] Casting — Mana: ${player.mana}/${player.maxMana}`);
+  player.cast(SPELL_NAME);
+
+  // 3. Wait for cast animation to fully resolve
+  sleep(CAST_TIME);
+
+  // 4. Post-cast recovery cooldown
+  sleep(RECOVERY_TIME);
+}

@@ -1,0 +1,63 @@
+// ================================================
+//  Pain Spike — Necromancy Skill Trainer
+//  Mana Cost : 5  |  Trains: Necromancy
+//  WARNING   : Damages caster when used on self
+// ================================================
+
+// --- Configuration ---
+const SPELL_NAME     = "PainSpike";
+
+// Mana settings
+const MANA_THRESHOLD = 10;    // mana cost (5) + buffer
+
+// Health safety settings — TUNE THESE for your char
+const HP_SAFE_MIN    = 60;    // stop casting if HP drops to or below this value
+const HP_SAFE_RESUME = 90;    // only resume casting once HP recovers to this value
+
+// Timing
+const CAST_TIME      = 2500;  // ms — cast animation duration
+const TARGET_DELAY   = 400;   // ms — extra buffer after cast before targeting
+const RECOVERY_TIME  = 2000;  // ms — post-cast recovery cooldown
+const POLL_INTERVAL  = 400;   // ms — interval for mana/hp checks while waiting
+
+// ================================================
+//  Main Loop
+// ================================================
+log(`[PainSpike] Trainer started.`);
+log(`[PainSpike] HP gate: pause below ${HP_SAFE_MIN}, resume at ${HP_SAFE_RESUME}`);
+
+while (true) {
+
+  // 1. HEALTH GATE — top priority, check before anything else
+  if (player.hits <= HP_SAFE_MIN) {
+    log(`[PainSpike] Low HP! (${player.hits}/${player.maxHits}) — pausing until ${HP_SAFE_RESUME} HP...`);
+    while (player.hits < HP_SAFE_RESUME) {
+      sleep(POLL_INTERVAL);
+    }
+    log(`[PainSpike] HP recovered (${player.hits}/${player.maxHits}) — resuming.`);
+  }
+
+  // 2. MANA GATE
+  if (player.mana < MANA_THRESHOLD) {
+    log(`[PainSpike] Low mana (${player.mana}/${player.maxMana}) — waiting for regen...`);
+    while (player.mana < MANA_THRESHOLD) {
+      sleep(POLL_INTERVAL);
+    }
+    log(`[PainSpike] Mana ready (${player.mana}/${player.maxMana}) — resuming.`);
+  }
+
+  // 3. Cast Pain Spike
+  log(`[PainSpike] Casting — HP: ${player.hits}/${player.maxHits} | Mana: ${player.mana}/${player.maxMana}`);
+  player.cast(SPELL_NAME);
+
+  // 4. Wait for cast animation to fully finish — cursor appears AFTER this
+  sleep(CAST_TIME);
+
+  // 5. Small buffer then target self
+  sleep(TARGET_DELAY);
+  target.self();
+  log(`[PainSpike] Targeted self.`);
+
+  // 6. Post-cast recovery cooldown
+  sleep(RECOVERY_TIME);
+}

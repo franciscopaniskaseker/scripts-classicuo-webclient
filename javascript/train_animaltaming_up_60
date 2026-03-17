@@ -1,0 +1,99 @@
+// Animal Taming Training Script for ClassicUO Web Client
+// Find nearest wild animal
+// Tame it (waits up to 30s for result)
+// Release via context menu (index 9)
+// Confirm the gump with client.gumpReply(Gump.lastSerial, 1)
+// Ignore it and repeat
+// Happy taming! As your skill goes up, you can swap to harder animals for faster gains.
+
+while (true) {
+  journal.clear();
+
+  const mobiles = client.getMobiles();
+  let nearest = null;
+  let nearestDist = 999;
+
+  for (const mob of mobiles) {
+    const serial = typeof mob === "number" ? mob : mob.serial;
+    try {
+      const noto = client.mobileGetNotoriety(serial);
+      if (noto === 3 && !client.isInIgnoreList(serial)) {
+        const dist = client.entityGetDistanceFromPlayer(serial);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearest = serial;
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (!nearest) {
+    log("No gray animals found. Clearing ignore list...");
+    client.clearIgnoreList();
+    sleep(3000);
+    continue;
+  }
+
+  const name = client.entityGetName(nearest);
+  log("Found: " + name + " (Distance: " + nearestDist + ")");
+
+  player.useSkill("AnimalTaming");
+  client.waitForTargetOpen(5000);
+  client.target(nearest);
+
+  let tameResult = "timeout";
+  for (let i = 0; i < 60; i++) {
+    sleep(500);
+    if (
+      journal.containsText("accept you as master") ||
+      journal.containsText("It seems to accept you") ||
+      journal.containsText("You tame")
+    ) {
+      tameResult = "success";
+      break;
+    }
+    if (
+      journal.containsText("You have no chance") ||
+      journal.containsText("You fail to tame") ||
+      journal.containsText("cannot be tamed") ||
+      journal.containsText("too far away") ||
+      journal.containsText("already taming") ||
+      journal.containsText("doesn't seem interested") ||
+      journal.containsText("angrily") ||
+      journal.containsText("too angry")
+    ) {
+      tameResult = "fail";
+      break;
+    }
+  }
+
+  if (tameResult !== "success") {
+    log("Taming " + tameResult + ". Skipping...");
+    client.ignoreObject(nearest);
+    sleep(1000);
+    continue;
+  }
+
+  log("Taming succeeded! Releasing...");
+  sleep(1000);
+
+  // Open context menu and click Release (index 9)
+  client.menuPopupRequest(nearest);
+  client.waitForMenuPopupContent(5000);
+  client.menuPopupSendSelection(nearest, 9);
+  log("Clicked Release, waiting for confirmation...");
+  sleep(2000);
+
+  // Confirm the release gump
+  try {
+    client.waitForGump(5000);
+    client.gumpReply(Gump.lastSerial, 1);
+    log("Release confirmed!");
+  } catch (e) {
+    log("Failed to confirm release: " + e);
+  }
+
+  client.ignoreObject(nearest);
+  sleep(2000);
+  log("Done. Next animal...\n");
+}

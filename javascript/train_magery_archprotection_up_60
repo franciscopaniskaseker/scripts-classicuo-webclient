@@ -1,0 +1,49 @@
+// ================================================
+//  Bless — Magery Skill Trainer
+//  Mana Cost : 9  |  Trains: Magery + Meditation
+//  Buff no próprio caster
+// ================================================
+
+// --- Configuração ---
+const SPELL_NAME     = "ArchProtection";
+
+// Mana
+const MANA_THRESHOLD = 14;    // custo (9) + buffer
+
+// Timing
+const CAST_TIME      = 2500;  // ms — duração da animação de cast
+const TARGET_DELAY   = 300;   // ms — buffer após cast para o cursor aparecer
+const RECOVERY_TIME  = 1500;  // ms — cooldown pós-cast
+const POLL_INTERVAL  = 400;   // ms — intervalo enquanto aguarda mana regen
+
+// ================================================
+//  Loop Principal
+// ================================================
+log(`[Bless] Trainer iniciado.`);
+
+while (true) {
+
+  // 1. MANA GATE
+  if (player.mana < MANA_THRESHOLD) {
+    log(`[Bless] Mana baixa (${player.mana}/${player.maxMana}) — aguardando regen...`);
+    while (player.mana < MANA_THRESHOLD) {
+      sleep(POLL_INTERVAL);
+    }
+    log(`[Bless] Mana restaurada (${player.mana}/${player.maxMana}) — retomando.`);
+  }
+
+  // 2. Casta Bless
+  log(`[Bless] Castando — Mana: ${player.mana}/${player.maxMana}`);
+  player.cast(SPELL_NAME);
+
+  // 3. Aguarda animação de cast finalizar
+  sleep(CAST_TIME);
+
+  // 4. Buffer e targeta a si mesmo
+  sleep(TARGET_DELAY);
+  target.self();
+  log(`[Bless] Targetou a si mesmo.`);
+
+  // 5. Cooldown pós-cast
+  sleep(RECOVERY_TIME);
+}

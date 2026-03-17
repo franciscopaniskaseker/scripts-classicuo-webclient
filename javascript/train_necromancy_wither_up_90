@@ -1,0 +1,57 @@
+// ================================================
+//  Wither — Necromancy Skill Trainer
+//  Mana Cost : 23  |  Trains: Necromancy + Spirit Speak
+//  AoE centered on caster — no target required
+// ================================================
+
+// --- Configuration ---
+const SPELL_NAME     = "Wither";
+
+// Mana settings
+const MANA_THRESHOLD = 28;    // mana cost (23) + buffer
+
+// Health safety settings
+const HP_SAFE_MIN    = 60;    // stop casting if HP drops to or below this value
+const HP_SAFE_RESUME = 90;    // only resume casting once HP recovers to this value
+
+// Timing
+const CAST_TIME      = 2500;  // ms — cast animation duration
+const RECOVERY_TIME  = 1000;  // ms — post-cast recovery cooldown
+const POLL_INTERVAL  = 400;   // ms — interval while waiting for mana/hp regen
+
+// ================================================
+//  Main Loop
+// ================================================
+log(`[Wither] Trainer started.`);
+log(`[Wither] HP gate: pause below ${HP_SAFE_MIN}, resume at ${HP_SAFE_RESUME}`);
+
+while (true) {
+
+  // 1. HEALTH GATE — top priority
+  if (player.hits <= HP_SAFE_MIN) {
+    log(`[Wither] Low HP! (${player.hits}/${player.maxHits}) — pausing until ${HP_SAFE_RESUME} HP...`);
+    while (player.hits < HP_SAFE_RESUME) {
+      sleep(POLL_INTERVAL);
+    }
+    log(`[Wither] HP recovered (${player.hits}/${player.maxHits}) — resuming.`);
+  }
+
+  // 2. MANA GATE
+  if (player.mana < MANA_THRESHOLD) {
+    log(`[Wither] Low mana (${player.mana}/${player.maxMana}) — waiting for regen...`);
+    while (player.mana < MANA_THRESHOLD) {
+      sleep(POLL_INTERVAL);
+    }
+    log(`[Wither] Mana ready (${player.mana}/${player.maxMana}) — resuming.`);
+  }
+
+  // 3. Cast Wither
+  log(`[Wither] Casting — HP: ${player.hits}/${player.maxHits} | Mana: ${player.mana}/${player.maxMana}`);
+  player.cast(SPELL_NAME);
+
+  // 4. Wait for cast animation to fully resolve
+  sleep(CAST_TIME);
+
+  // 5. Post-cast recovery cooldown
+  sleep(RECOVERY_TIME);
+}
