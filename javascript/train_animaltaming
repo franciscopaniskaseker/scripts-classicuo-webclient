@@ -95,11 +95,21 @@ while (true) {
   log("Clicked Release, waiting for confirmation...");
   sleep(2000);
 
-  // Confirm the release gump
+  // Confirm the release gump (two known dialog types)
   try {
     client.waitForGump(5000);
-    client.gumpReply(Gump.lastSerial, 1);
-    log("Release confirmed!");
+    const gumpSerial = Gump.lastSerial;
+
+    if (client.gumpContainsText(gumpSerial, "release your pet")) {
+      // "Are you sure you want to release your pet? Summoned Pets will vanish permanently!"
+      // CONTINUE / CANCEL dialog — CONTINUE is button 2
+      client.gumpReply(gumpSerial, 2);
+      log("Release confirmed! (continue/cancel dialog)");
+    } else {
+      // Standard release confirmation — Okay is button 1
+      client.gumpReply(gumpSerial, 1);
+      log("Release confirmed! (standard dialog)");
+    }
   } catch (e) {
     log("Failed to confirm release: " + e);
   }
